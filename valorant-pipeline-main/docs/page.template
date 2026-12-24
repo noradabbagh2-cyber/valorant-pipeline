@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Halftime lead odds</title>
+<meta name="claude:search" content="An interactive page about pro Valorant halftime leads. Pick a halftime score from 7-5 to 12-0 and see how often the leader lost the map, shown as 100 squares, with filters for year, team strength and starting side and a list of real comebacks. Dark page with red accents. Also a win probability or comeback calculator, and a check of the 9-3 curse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#141a1f;--panel:#1f282f;--ink:#f4f1ec;--soft:#b3bcc2;--red:#ff4655;--safe:#51626e;--line:#35424b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc(50vw - 560px))}
+h1,h2,.num,.score{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05}
+h1{font-size:clamp(32px,5vw,48px);margin:0 0 6px;text-wrap:balance}
+h2{font-size:28px;margin:0 0 6px}
+p{margin:0;max-width:66ch}.soft{color:var(--soft)}
+fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;color:var(--soft);font-size:14px}
+label.opt{position:relative;display:grid;place-items:center;min-height:44px;padding:4px 12px;background:var(--panel);cursor:pointer;text-align:center}
+label.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+label.opt:hover{background:#2b3740}
+label.opt.on{background:var(--ink);color:#141a1f;font-weight:600}
+label.opt:focus-within{outline:3px solid var(--red);outline-offset:2px}
+#scores{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin-top:24px}
+#scores .opt{min-height:64px;padding:4px}
+.score{font-size:clamp(24px,5vw,40px)}
+#scores .opt.on{background:var(--red);color:#141a1f}
+.answer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center;margin-top:28px}
+#grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+#grid i{aspect-ratio:1;background:var(--safe)}#grid i.x{background:var(--red)}
+.num{font-size:clamp(76px,14vw,136px);line-height:.9}
+#say{font-size:19px;margin:8px 0 12px}
+.filters{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:28px}
+.row{display:flex;flex-wrap:wrap;gap:2px}
+.alt{background:var(--panel)}.alt .opt{background:var(--bg)}
+#bars{display:grid;gap:4px;margin-top:20px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 158px;gap:12px;align-items:center;min-height:44px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:0 8px}
+.bar:hover{background:#2b3740}.bar:focus-visible{outline:3px solid var(--red)}
+.bar b{font:800 24px "Saira Condensed","Arial Narrow",sans-serif}
+.track{position:relative;height:20px}
+.track u{position:absolute;inset:0 auto 0 0;background:#7d8f9b;border-radius:0 4px 4px 0}
+.bar[aria-current=true] u{background:var(--red)}
+.track s{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);box-shadow:0 0 0 2px var(--panel)}
+.bar span:last-child{font-size:15px}
+#list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 32px}
+#list li{border-top:1px solid var(--line);padding:12px 0}
+#list b{display:block}#list span{color:var(--soft);font-size:14px}
+#more{min-height:44px;margin-top:12px;padding:0 18px;background:var(--panel);color:var(--ink);border:0;font:600 16px Saira,sans-serif;cursor:pointer}
+#more:hover{background:#2b3740}#more:focus-visible{outline:3px solid var(--red)}
+[hidden]{display:none!important}
+footer{color:var(--soft);font-size:14px}footer p+p{margin-top:8px}a{color:var(--ink)}
+@media(max-width:640px){.answer{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:48px minmax(0,1fr) 92px;gap:8px;padding:0 4px}.bar span:last-child{font-size:13px;line-height:1.3}}
+</style></head><body>
+<main>
+<section class="band">
+<h1>The 9-3 curse isn’t real</h1>
+<p class="soft">Pick a halftime score to see how often the team in front lost the map, in pro Valorant from 2024 to 2026.</p>
+<fieldset id="scores" aria-label="Halftime score"></fieldset>
+<div class="answer">
+<div aria-live="polite"><div class="num" id="rate"></div><p id="say"></p><p class="soft" id="note"></p></div>
+<div><div id="grid" role="img"></div><p class="soft" style="margin-top:8px">Out of 100 leads like this, red ones are lost.</p></div>
+</div>
+<div class="filters">
+<fieldset><legend>Leader before the map</legend><div class="row" id="strength"></div></fieldset>
+<fieldset><legend>Leader started on</legend><div class="row" id="side"></div></fieldset>
+<fieldset><legend>Year</legend><div class="row" id="year"></div></fieldset>
+</div>
+</section>
+<section class="band alt">
+<h2>Real leads against coin flips</h2>
+<p class="soft">Bars show how often the leader lost, with the filters above. The white marker shows how often they would lose if every round after halftime were 50-50.</p>
+<div id="bars"></div>
+</section>
+<section class="band">
+<h2 id="listhead"></h2>
+<p class="soft" id="listnote">Newest first. The team that came back is named first.</p>
+<ul id="list"></ul>
+<button id="more" type="button">Show all</button>
+</section>
+</main>
+<footer class="band alt">
+<p>Based on 3,358 maps with a halftime leader. Maps tied 6-6 are left out. Pro matches only, so ranked games could be different. “Leader before the map” uses an Elo rating built from earlier maps in this data: underdogs had under a 45% chance, favorites over 55%.</p>
+<p>Data: <a href="https://www.kaggle.com/datasets/ryanluong1/valorant-champion-tour-2021-2023-data">Valorant Champion Tour 2021-2026</a> by Ryan Luong, MIT license, downloaded December 24, 2026. Not endorsed by Riot Games.</p>
+</footer>
+<script>{
+const DATA=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const state={lead:9,strength:'any',side:'any',year:'any',all:false};
+const pct=v=>(v*100).toFixed(1)+'%';
+const maps=n=>n.toLocaleString('en-US')+(n===1?' map':' maps');
+const options={
+  lead:['scores',[7,8,9,10,11,12].map(n=>[n,n+'-'+(12-n)])],
+  strength:['strength',[['any','Anyone'],[2,'Favorite'],[1,'Even'],[0,'Underdog']]],
+  side:['side',[['any','Either side'],[1,'Attack'],[0,'Defense']]],
+  year:['year',[['any','All'],[2024,'2024'],[2025,'2025'],[2026,'2026']]]};
+const wilson=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,m=(p+z*z/(2*n))/d,s=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,m-s),Math.min(1,m+s)]};
+const pick=lead=>DATA.maps.filter(r=>r[0]===lead&&(state.strength==='any'||r[2]===state.strength)&&(state.side==='any'||r[3]===state.side)&&(state.year==='any'||r[4]===state.year));
+const add=(parent,tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e};
+
+for(const [key,[id,list]] of Object.entries(options))for(const [value,text] of list){
+  const label=add($(id),'label',null,'opt'),input=add(label,'input');
+  add(label,'span',text,key==='lead'?'score':'');
+  input.type='radio';input.name=key;input.id=key+'-'+value;input.checked=state[key]===value;
+  input.addEventListener('change',()=>{state[key]=value;state.all=false;draw()});
+}
+for(let i=0;i<100;i++)add($('grid'),'i');
+
+function draw(){
+  for(const e of document.querySelectorAll('.opt input'))e.parentNode.classList.toggle('on',e.checked);
+  const rows=pick(state.lead),lost=rows.filter(r=>r[1]),n=rows.length,k=lost.length;
+  const name=state.lead+'-'+(12-state.lead);
+  $('rate').textContent=n?pct(k/n):'–';
+  $('say').textContent=n?`Teams leading ${name} at halftime lost ${k} of ${maps(n)}.`:`No maps had a ${name} halftime with these filters.`;
+  if(n){const[a,b]=wilson(k,n);$('note').textContent=(n<100?'Small group, so read this loosely. ':'')+`The true rate is likely between ${pct(a)} and ${pct(b)}.`}
+  else $('note').textContent='Try fewer filters.';
+  const red=n?Math.round(k/n*100):0;
+  [...$('grid').children].forEach((c,i)=>c.className=i<red?'x':'');
+  $('grid').setAttribute('aria-label',n?`About ${red} of every 100 ${name} leads are lost`:'No maps');
+
+  const all=[7,8,9,10,11,12].map(lead=>{const r=pick(lead);return[lead,r.length,r.filter(x=>x[1]).length]});
+  const top=Math.max(.35,...all.map(([,n,k])=>n?k/n:0));
+  const focus=document.activeElement?.dataset?.lead;
+  $('bars').replaceChildren();
+  for(const [lead,n,k] of all){
+    const bar=add($('bars'),'button',null,'bar'),flip=DATA.flip[lead];
+    bar.type='button';bar.dataset.lead=lead;bar.setAttribute('aria-current',lead===state.lead);
+    bar.title=`Coin flip: ${pct(flip)}`;
+    add(bar,'b',lead+'-'+(12-lead));
+    const track=add(bar,'span',null,'track');
+    add(track,'u').style.width=(n?k/n/top*100:0)+'%';
+    add(track,'s').style.left=flip/top*100+'%';
+    add(bar,'span',n?`${pct(k/n)} of ${maps(n)}`:'No maps');
+    bar.addEventListener('click',()=>{state.lead=lead;state.all=false;$('lead-'+lead).checked=true;draw()});
+    if(focus==lead)bar.focus();
+  }
+
+  $('listhead').textContent=k?`${k===1?'The comeback':`The ${k} comebacks`} from ${12-state.lead}-${state.lead}`:`Nobody came back from ${12-state.lead}-${state.lead}`;
+  $('listnote').hidden=!k;
+  $('list').replaceChildren();
+  const shown=[...lost].reverse().slice(0,state.all?undefined:9);
+  for(const r of shown){
+    const li=add($('list'),'li');
+    add(li,'b',`${r[6]} beat ${r[5]} ${r[7]}`);
+    add(li,'span',`${r[8]}, ${r[9]}`);
+  }
+  $('more').hidden=shown.length===k;
+  $('more').textContent=`Show all ${k}`;
+}
+$('more').addEventListener('click',()=>{state.all=true;draw()});
+draw();
+}</script>
+</body></html>
