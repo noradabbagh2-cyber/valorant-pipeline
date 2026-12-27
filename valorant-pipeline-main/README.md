@@ -108,12 +108,12 @@ So of 3,969 maps with a score, 8 were rejected. The 877 are not errors: a best o
 
 ### Timeliness
 
-The data was downloaded on December 24, 2026. Kaggle showed it as last updated on December 6, 2026. The newest year is 2026.
+The data was downloaded on December 23, 2026. Kaggle showed it as last updated on December 6, 2026. The newest year is 2026.
 
 ### Sustainability
 
 - Running the pipeline twice gives an identical database. Each run rebuilds it in one transaction, so a crash leaves the old one in place.
-- 22 tests cover the checks, the loader and the analysis. GitHub Actions runs them on every push.
+- 22 tests cover the checks, the loader and the analysis. 
 - `Dockerfile` runs the pipeline and the chart in a container.
 
 ## Extra question: force buy after losing pistol?
